@@ -1,0 +1,181 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Youlter Hub",
+   LoadingTitle = "Loading...",
+   LoadingSubtitle = "System initialized",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "YoulterConfig",
+      FileName = "YoulterConfig"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "noinvite",
+      RememberJoins = true
+   },
+   KeySystem = false,
+   KeySettings = {
+      Title = "Access",
+      Subtitle = "Enter key",
+      Note = "Get key",
+      FileName = "YoulterKey",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"youlter2025"}
+   }
+})
+
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+local PlayerTeleportSection = MainTab:CreateSection("Teleport")
+local PlayersDropdown = MainTab:CreateDropdown({
+   Name = "Select player",
+   Options = {},
+   CurrentOption = "",
+   Flag = "PlayerDropdown",
+   Callback = function(Option)
+       selectedPlayer = Option
+   end,
+})
+
+local function UpdatePlayers()
+   local players = game:GetService("Players"):GetPlayers()
+   local playerNames = {}
+   for _, player in ipairs(players) do
+       if player ~= game:GetService("Players").LocalPlayer then
+           table.insert(playerNames, player.Name)
+       end
+   end
+   PlayersDropdown:Refresh(playerNames, true)
+end
+
+UpdatePlayers()
+game:GetService("Players").PlayerAdded:Connect(UpdatePlayers)
+game:GetService("Players").PlayerRemoving:Connect(UpdatePlayers)
+
+local TeleportButton = MainTab:CreateButton({
+   Name = "Teleport to player",
+   Callback = function()
+       if selectedPlayer then
+           local target = game:GetService("Players"):FindFirstChild(selectedPlayer)
+           if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+               game:GetService("Players").LocalPlayer.Character:SetPrimaryPartCFrame(target.Character.HumanoidRootPart.CFrame)
+           end
+       end
+   end,
+})
+
+local MovementSection = MainTab:CreateSection("Movement")
+
+local SpeedSlider = MainTab:CreateSlider({
+   Name = "Walk Speed",
+   Range = {16, 200},
+   Increment = 1,
+   Suffix = "studs",
+   CurrentValue = 16,
+   Flag = "SpeedSlider",
+   Callback = function(Value)
+       if game:GetService("Players").LocalPlayer.Character then
+           local humanoid = game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+           if humanoid then
+               humanoid.WalkSpeed = Value
+           end
+       end
+   end,
+})
+
+local JumpSlider = MainTab:CreateSlider({
+   Name = "Jump Power",
+   Range = {50, 200},
+   Increment = 1,
+   Suffix = "power",
+   CurrentValue = 50,
+   Flag = "JumpSlider",
+   Callback = function(Value)
+       if game:GetService("Players").LocalPlayer.Character then
+           local humanoid = game:GetService("Players").LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+           if humanoid then
+               humanoid.JumpPower = Value
+           end
+       end
+   end,
+})
+
+local VisualsTab = Window:CreateTab("Visuals", 4483362458)
+
+local ESPToggle = VisualsTab:CreateToggle({
+   Name = "MM2 ESP",
+   CurrentValue = false,
+   Flag = "MM2ESPToggle",
+   Callback = function(Value)
+       if Value then
+           for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+               if player ~= game:GetService("Players").LocalPlayer then
+                   CreateMM2ESP(player)
+               end
+           end
+       else
+           for _, obj in ipairs(game:GetService("Workspace"):GetChildren()) do
+               if obj:FindFirstChild("MM2ESP") then
+                   obj.MM2ESP:Destroy()
+               end
+           end
+       end
+   end,
+})
+
+function CreateMM2ESP(player)
+   if player.Character then
+       local highlight = Instance.new("Highlight")
+       highlight.Name = "MM2ESP"
+       highlight.Parent = player.Character
+       highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+       
+       local role = GetMM2Role(player)
+       if role == "Sheriff" then
+           highlight.FillColor = Color3.fromRGB(0, 0, 255)
+           highlight.OutlineColor = Color3.fromRGB(0, 0, 200)
+       elseif role == "Murderer" then
+           highlight.FillColor = Color3.fromRGB(255, 0, 0)
+           highlight.OutlineColor = Color3.fromRGB(200, 0, 0)
+       elseif role == "GunPicker" then
+           highlight.FillColor = Color3.fromRGB(255, 255, 0)
+           highlight.OutlineColor = Color3.fromRGB(200, 200, 0)
+       else
+           highlight.FillColor = Color3.fromRGB(0, 255, 0)
+           highlight.OutlineColor = Color3.fromRGB(0, 200, 0)
+       end
+   end
+end
+
+function GetMM2Role(player)
+   if player.Backpack:FindFirstChild("Revolver") or player.Character:FindFirstChild("Revolver") then
+       return "Sheriff"
+   elseif player.Backpack:FindFirstChild("Knife") or player.Character:FindFirstChild("Knife") then
+       return "Murderer"
+   elseif player.Backpack:FindFirstChild("Gun") or player.Character:FindFirstChild("Gun") then
+       return "GunPicker"
+   else
+       return "Innocent"
+   end
+end
+
+local SettingsTab = Window:CreateTab("Settings", 4483362458)
+
+local DestroyGUI = SettingsTab:CreateButton({
+   Name = "Destroy GUI",
+   Callback = function()
+       Rayfield:Destroy()
+   end,
+})
+
+local CreditsLabel = SettingsTab:CreateLabel("Youlter Hub v1.0")
+local StatusLabel = SettingsTab:CreateLabel("Status: Active")
+
+Rayfield:Notify({
+   Title = "Youlter Hub",
+   Content = "Menu loaded successfully!",
+   Duration = 6.5,
+   Image = 4483362458,
+})
